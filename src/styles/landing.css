@@ -721,6 +721,13 @@ section { scroll-margin-top: var(--header-height); }
 @media (max-width: 760px) {
   #root .kit-header nav { display: none !important; }
   .nav-burger { display: flex; }
+  /* Mobil öffnet sich das Seitenmenü über die gesamte Breite; ohne sichtbare
+     linke Kante entfallen Rahmen und Schatten. */
+  .nav-drawer {
+    width: 100%;
+    border-left: none;
+    box-shadow: none;
+  }
 }
 
 /* Smartphone: Über-mich-Tabs nur als Icon (Texte ausgeblendet) */

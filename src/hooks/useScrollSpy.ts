@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { isScrollLocked } from './useScrollLock';
 
 /**
  * Tracks which section is currently active based on scroll position. A probe
@@ -12,6 +13,9 @@ export function useScrollSpy(sectionIds: string[]): string {
 
   useEffect(() => {
     const onScroll = () => {
+      // While the mobile menu locks the page, scroll events are artificial jumps
+      // (pinning the body resets scrollY to 0) — keep the current section.
+      if (isScrollLocked()) return;
       const probe = window.innerHeight * 0.3;
       let current = sectionIds[0] ?? '';
       for (const id of sectionIds) {

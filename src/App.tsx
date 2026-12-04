@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavBar, type NavItem } from './ds';
 import { DKLogo } from './components/DKLogo';
 import { Hero } from './components/Hero';
@@ -11,6 +11,7 @@ import { usePortfolio } from './context/PortfolioContext';
 import { useI18n } from './i18n/LanguageContext';
 import { useScrollSpy } from './hooks/useScrollSpy';
 import { useReveal } from './hooks/useReveal';
+import { useScrollLock } from './hooks/useScrollLock';
 import { NAV_STRUCTURE, SECTIONS } from './constants';
 
 /** Smoothly scrolls to a section by id. */
@@ -35,12 +36,19 @@ export function App() {
   // Re-observe reveal elements once the project data has rendered.
   useReveal([Boolean(portfolio)]);
 
-  // Lock body scroll while the mobile menu is open.
+  // Lock the background scroll while the mobile menu is open; scrolling (and the
+  // previous scroll position) is restored as soon as it closes.
+  useScrollLock(menuOpen);
+
+  // Section chosen in the mobile menu. Navigation happens only after the menu has
+  // closed and the scroll lock has been released (layout effect runs first) —
+  // scrolling while the page is still locked would be lost/overwritten.
+  const pendingNav = useRef<string | null>(null);
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
+    if (menuOpen || !pendingNav.current) return;
+    const target = pendingNav.current;
+    pendingNav.current = null;
+    scrollToId(target);
   }, [menuOpen]);
 
   const go = (id: string) => scrollToId(id);
@@ -85,7 +93,7 @@ export function App() {
               className={(active === it.id ? 'active' : '') + (it.cta ? ' cta' : '')}
               onClick={(e) => {
                 e.preventDefault();
-                go(it.id);
+                pendingNav.current = it.id; // scrolled to after the menu has closed
                 setMenuOpen(false);
               }}
             >
