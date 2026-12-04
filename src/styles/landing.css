@@ -2,7 +2,14 @@
    Landingpage — page-level styles.
    Reproduced from the design export (Landingpage.html <style>).
    ============================================================ */
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  /* Canvas-Farbe = Footer/Header-Farbe. Ohne eigene Hintergrundfarbe ist der
+     Canvas (alles außerhalb des Body-Inhalts) transparent → weiß. iOS Safari
+     (schwebende Toolbar) und Overscroll/Rubber-Band zeigen genau diesen Canvas
+     unter dem Footer bzw. über dem Header. Der Seiten-Gradient bleibt auf <body>. */
+  background-color: var(--ink-850);
+}
 html, body { overflow-x: hidden; }
 body {
   margin: 0;
