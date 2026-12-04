@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, Tabs, type TabItem } from '../ds';
 import { CachedImage } from './CachedImage';
+import { preloadImages, runWhenIdle } from '../api/imageCache';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useI18n } from '../i18n/LanguageContext';
 import type { Messages } from '../i18n/translations';
@@ -167,6 +168,22 @@ export function About() {
   const experience = portfolio?.experience ?? [];
   const education = portfolio?.education ?? [];
   const about = portfolio?.about;
+  const lifeImages = about?.images;
+  const imageVersions = portfolio?.imageVersions;
+
+  // Preload the Lebensweg photos right after the initial page load (once the
+  // portfolio is known), not only when the "Lebensweg" tab / a slider photo is
+  // shown — so clicking through the slider doesn't wait for downloads. Starts
+  // after the page has loaded and the browser is idle, sequentially and with low
+  // network priority, so it never delays the visible content (hero, logos).
+  // Uses the same cache keys (name + version) as CachedImage → the slider picks
+  // the preloaded binaries up directly; already loaded images are not refetched.
+  useEffect(() => {
+    if (!lifeImages || lifeImages.length === 0) return;
+    return runWhenIdle(() => {
+      void preloadImages(lifeImages, imageVersions);
+    });
+  }, [lifeImages, imageVersions]);
 
   return (
     <section id="about" data-screen-label="Über mich" style={{ padding: 'var(--space-16) var(--space-10)' }}>

@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { getCachedImage } from '../api/imageCache';
+import { getCachedImage, peekCachedImage } from '../api/imageCache';
 import { usePortfolio } from '../context/PortfolioContext';
 
 interface CachedImageProps {
@@ -23,16 +23,19 @@ export function CachedImage({ name, alt, className, style, fallback }: CachedIma
   // caching. May be undefined on the first render (portfolio still loading).
   const version = portfolio?.imageVersions?.[name];
 
-  const [src, setSrc] = useState<string | null>(null);
+  // Start with the object URL if the image is already loaded (e.g. preloaded
+  // slider photos) so it renders immediately, without a placeholder frame.
+  const [src, setSrc] = useState<string | null>(() => peekCachedImage(name, version));
   const [failed, setFailed] = useState(false);
 
   // Reset the visible image only when the underlying image (name) changes — not
   // when the version arrives — so the image doesn't flash back to the fallback
-  // box while the freshly versioned URL loads.
+  // box while the freshly versioned URL loads. An already cached image is shown
+  // right away instead of the placeholder.
   useEffect(() => {
-    setSrc(null);
+    setSrc(peekCachedImage(name, version));
     setFailed(false);
-  }, [name]);
+  }, [name]); // intentionally on name change only (see above)
 
   useEffect(() => {
     let cancelled = false;
