@@ -186,6 +186,10 @@ section { scroll-margin-top: var(--header-height); }
   box-shadow: 0 4px 14px rgba(97, 87, 255, 0.40);
 }
 .nav-drawer-lang { margin-top: var(--space-6); }
+/* Im Seitenmenü sitzt der Sprachumschalter links → Auswahl linksbündig unter dem
+   Button öffnen (im Header bleibt sie rechtsbündig). Sonst ragt sie beim
+   vollbreiten Menü links aus dem Bildschirm. */
+.nav-drawer-lang .lang-menu { left: 0; right: auto; }
 
 .kit-footer {
   display: flex; align-items: center; justify-content: space-between;
