@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n/LanguageContext';
+import { useScrollLock } from '../hooks/useScrollLock';
 import { LEGAL_CONTENT, type LegalBlock, type LegalKind, type LegalSection } from '../content/legal';
 
 interface LegalModalProps {
@@ -61,12 +62,18 @@ function Section({ section }: { section: LegalSection }) {
 /**
  * Accessible modal dialog that presents a legal document (Impressum or
  * Datenschutzerklärung) in the active UI language, styled to match the design.
- * Closes on Escape, backdrop click or the close button; locks body scroll while
- * open and is rendered into a portal so it overlays the whole page.
+ * Closes on Escape, backdrop click or the close button; locks the background
+ * page scroll while open ({@link useScrollLock}) and is rendered into a portal
+ * so it overlays the whole page.
  */
 export function LegalModal({ kind, onClose }: LegalModalProps) {
   const { lang, t } = useI18n();
   const closeRef = useRef<HTMLButtonElement>(null);
+
+  // Lock the background scroll while the dialog is open (Impressum and
+  // Datenschutzerklärung); restored exactly once it closes. The dialog's own
+  // content area keeps scrolling.
+  useScrollLock(kind !== null);
 
   useEffect(() => {
     if (!kind) return;
@@ -74,12 +81,9 @@ export function LegalModal({ kind, onClose }: LegalModalProps) {
       if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     closeRef.current?.focus();
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
     };
   }, [kind, onClose]);
 
